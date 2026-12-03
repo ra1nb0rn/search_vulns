@@ -1,7 +1,7 @@
 
 var curVulnData = {}, curShownVulnCount = -1, curVulnsSorted = [], curEOLData = {}, onlyShowTheseVulns = null;
 var exploit_url_show_max_length = 52, exploit_url_show_max_length_md = 42;
-var ignoreGeneralProductVulns = false, onlyShowEDBExploits = false;
+var ignoreGeneralProductVulns = false, onlyShowEDBExploits = false, onlyShowKEV = false;
 var showSingleVersionVulns = false, isGoodProductID = true, showPatchedVulns = true;
 var noVulnsFoundHtml = '<div class="w-full text-center"><h5 class="text-success">No known vulnerabilities could be found.</h5></div>';
 var filterDataSourcesDropdownButtonHtml = `<div class="items-center flex-row mb-2 w-full"><button class="btn btn-sm btn-neutral sm:mr-1 md:mr-2 w-14" id="showDataSourcesAll" onclick="changeDataSourcesConfig(this)">All</button><button class="btn btn-sm btn-neutral w-auto" id="showDataSourcesNone" onclick="changeDataSourcesConfig(this)">None</button></div>`;
@@ -420,6 +420,8 @@ function shouldVulnBeShownGenerally(vuln) {
         return false;
     if (!showSingleVersionVulns && vuln.match_reason == "single_higher_version")
         return false;
+    if (onlyShowKEV && vuln.kev.length == 0)
+        return false;
     if (!showPatchedVulns && vuln.reported_patched_by.length > 0)
         return false;
     if (computeVulnMatchScore(vuln) < minMatchScore)
@@ -656,6 +658,8 @@ function createVulnsMarkDownTable() {
             continue;
         if (!showSingleVersionVulns && vulns[i].match_reason == "single_higher_version")
             continue;
+        if (onlyShowKEV && vulns[i].kev.length == 0)
+            continue;
         if (!showPatchedVulns && vulns[i].reported_patched_by.length > 0)
             continue;
         if (computeVulnMatchScore(vulns[i]) < minMatchScore)
@@ -719,6 +723,8 @@ function createVulnsMarkDownTable() {
         if (ignoreGeneralProductVulns && vulns[i].match_reason == "general_product_uncertain")
             continue;
         if (!showSingleVersionVulns && vulns[i].match_reason == "single_higher_version")
+            continue;
+        if (onlyShowKEV && vulns[i].kev.length == 0)
             continue;
         if (!showPatchedVulns && vulns[i].reported_patched_by.length > 0)
             continue;
@@ -827,6 +833,8 @@ function createVulnsCSV() {
             continue;
         if (!showSingleVersionVulns && vulns[i].match_reason == "single_higher_version")
             continue;
+        if (onlyShowKEV && vulns[i].kev.length == 0)
+            continue;
         if (!showPatchedVulns && vulns[i].reported_patched_by.length > 0)
             continue;
         if (computeVulnMatchScore(vulns[i]) < minMatchScore)
@@ -873,6 +881,8 @@ function createVulnsCSV() {
         if (ignoreGeneralProductVulns && vulns[i].match_reason == "general_product_uncertain")
             continue;
         if (!showSingleVersionVulns && vulns[i].match_reason == "single_higher_version")
+            continue;
+        if (onlyShowKEV && vulns[i].kev.length == 0)
             continue;
         if (!showPatchedVulns && vulns[i].reported_patched_by.length > 0)
             continue;
@@ -1256,6 +1266,10 @@ function changeSearchConfig(configElement) {
         onlyShowEDBExploits = settingEnabled;
         localStorage.setItem("onlyShowEDBExploits", settingEnabledStr);
     }
+    else if (configElement.id == "onlyShowKEVConfig") {
+        onlyShowKEV = settingEnabled;
+        localStorage.setItem("onlyShowKEV", settingEnabledStr);
+    }
     else if (configElement.id == "showSingleVersionVulnsConfig") {
         showSingleVersionVulns = settingEnabled;
         localStorage.setItem("showSingleVersionVulns", settingEnabledStr);
@@ -1414,6 +1428,9 @@ function setUpConfigFromLocalstorage() {
     if (localStorage.getItem('excludedVulnIDTypes') === null) {
         localStorage.setItem('excludedVulnIDTypes', "[]");
     }
+    if (localStorage.getItem('onlyShowKEV') === null) {
+        localStorage.setItem('onlyShowKEV', "false");
+    }
 
     // get configuration from local storage and adjust UI and internal state
     if (localStorage.getItem('ignoreGeneralProductVulns') == 'true') {
@@ -1440,6 +1457,12 @@ function setUpConfigFromLocalstorage() {
     }
     else
         showPatchedVulns = false;
+    if (localStorage.getItem('onlyShowKEV') == 'true') {
+        onlyShowKEV = true;
+        document.getElementById("onlyShowKEVConfig").checked = true;
+    }
+    else
+        onlyShowKEV = false;
     minMatchScore = Number(localStorage.getItem('minMatchScore'));
     document.getElementById("minMatchScoreSlider").value = minMatchScore;
     document.getElementById("minMatchScoreLabel").innerText = minMatchScore.toFixed(2);

@@ -53,6 +53,19 @@
                     <div class="form-control mt-3">
                         <label class="label cursor-pointer flex items-center gap-4 min-w-0 text-sm">
                             <span class="label-text text-base-content flex-1 min-w-0 text-left">
+                                Only show KEV vulns &nbsp;<div class="tooltip"
+                                    data-tip="Only show vulnerabilities that are known to have been exploited (KEV).">
+                                    <i class="fas fa-info-circle text-content"></i>
+                                </div>
+                            </span>
+                            <input id="onlyShowKEVConfig" type="checkbox"
+                                class="checkbox checkbox-accent rounded-md shrink-0"
+                                onclick="changeSearchConfig(this)" />
+                        </label>
+                    </div>
+                    <div class="form-control mt-3">
+                        <label class="label cursor-pointer flex items-center gap-4 min-w-0 text-sm">
+                            <span class="label-text text-base-content flex-1 min-w-0 text-left">
                                 Show single version vulns &nbsp;<div class="tooltip"
                                     data-tip="Some vulnerabilities only seem to affect a specific version of a product. This could be an error in the data set and returning vulnerabilities for lower versions can be enabled here.">
                                     <i class="fas fa-info-circle text-content"></i>
